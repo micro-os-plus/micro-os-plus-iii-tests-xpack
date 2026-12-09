@@ -23,6 +23,7 @@
 #include <cmsis-plus/rtos/os.h>
 
 #include <algorithm>
+#include <array>
 #include <cinttypes>
 #include <cstdint>
 #include <cstdio>
@@ -771,6 +772,222 @@ namespace
   }
 
 #endif
+
+  // --------------------------------------------------------------------------
+
+  // The storage of the message queues and of the memory pools: the
+  // messages and the blocks hold the links of the free lists, so they
+  // must be aligned to a pointer, even when the storage given by the
+  // user is not aligned, and when the size of a message or of a block is
+  // not a multiple of the size of a pointer. The unaligned accesses fault
+  // on Armv6-M (Cortex-M0/M0+), and work, slower, on the other cores.
+  // GitHub issue micro-os-plus/micro-os-plus-iii-rtos-xpack#159.
+
+  // The size of a message (and of a block): at least a pointer, which
+  // holds the link of the free list, and not a multiple of a pointer
+  // (6 bytes on 32-bit, 10 bytes on 64-bit).
+  constexpr std::size_t storage_msg_size = sizeof (void*) + 2;
+  constexpr std::size_t storage_msgs = 4;
+
+  // The pattern of the free bytes of the storage.
+  constexpr std::uint8_t storage_fill = 0xA5;
+
+  // The content of message `i` of round `round`.
+  std::uint8_t
+  storage_msg_byte (std::size_t i, std::size_t j, unsigned int round)
+  {
+    return static_cast<std::uint8_t> (0x10 * (i + 1) + j + round);
+  }
+
+  // The message type, for the inclusive objects.
+  struct storage_msg_t
+  {
+    std::array<std::uint8_t, storage_msg_size> bytes;
+  };
+
+  // The storage of the queue, aligned to a pointer, larger than needed;
+  // it is used from its second byte, so the queue must skip the first
+  // pointer (3 or 7 bytes), and leave the last bytes free.
+  alignas (void*) std::array<std::uint8_t, 256> storage_queue_area;
+
+  int
+  test_storage_alignment (const char* name)
+  {
+    // A message queue with a storage given by the user at an unaligned
+    // address.
+    {
+      storage_queue_area.fill (storage_fill);
+
+      message_queue::attributes attr;
+      attr.mq_queue_address = &storage_queue_area[1];
+      attr.mq_queue_size_bytes = sizeof (storage_queue_area) - 1;
+
+      message_queue queue{ "mq-align", storage_msgs, storage_msg_size, attr };
+
+      std::size_t storage_queue_bytes
+          = queue.compute_allocated_size_bytes<void*> (storage_msgs,
+                                                       storage_msg_size);
+      if (storage_queue_bytes + 2 * sizeof (void*)
+          > sizeof (storage_queue_area))
+        {
+          printf ("%s - unaligned message queue needs %u bytes\n", name,
+                  static_cast<unsigned int> (storage_queue_bytes));
+          return 1;
+        }
+
+      // Two rounds, to also reuse the messages returned to the free list.
+      for (unsigned int round = 0; round < 2; ++round)
+        {
+          // Fill the queue, with increasing priorities.
+          for (std::size_t i = 0; i < storage_msgs; ++i)
+            {
+              storage_msg_t out;
+              for (std::size_t j = 0; j < storage_msg_size; ++j)
+                {
+                  out.bytes[j] = storage_msg_byte (i, j, round);
+                }
+              result_t res = queue.try_send (
+                  &out, sizeof (out),
+                  static_cast<message_queue::priority_t> (i + 1));
+              if (res != result::ok)
+                {
+                  printf ("%s - unaligned message queue try_send() %u "
+                          "returned %d\n",
+                          name, static_cast<unsigned int> (i),
+                          static_cast<int> (res));
+                  return 1;
+                }
+            }
+
+          storage_msg_t extra{};
+          if (queue.try_send (&extra, sizeof (extra)) != EWOULDBLOCK)
+            {
+              printf ("%s - unaligned message queue not full\n", name);
+              return 1;
+            }
+
+          // Receive them in the order of the priorities, the last first.
+          for (std::size_t i = storage_msgs; i > 0; --i)
+            {
+              storage_msg_t in{};
+              message_queue::priority_t prio = 0;
+              result_t res = queue.try_receive (&in, sizeof (in), &prio);
+              bool same = (res == result::ok) && (prio == i);
+              for (std::size_t j = 0; j < storage_msg_size; ++j)
+                {
+                  same
+                      = same
+                        && (in.bytes[j] == storage_msg_byte (i - 1, j, round));
+                }
+              if (!same)
+                {
+                  printf ("%s - unaligned message queue try_receive() "
+                          "returned %d, priority %u, wrong content\n",
+                          name, static_cast<int> (res),
+                          static_cast<unsigned int> (prio));
+                  return 1;
+                }
+            }
+        }
+
+      // The bytes before the aligned address and after the used storage
+      // must be untouched.
+      for (std::size_t k = 1; k < sizeof (void*); ++k)
+        {
+          if (storage_queue_area[k] != storage_fill)
+            {
+              printf ("%s - unaligned message queue used byte %u, before "
+                      "the aligned storage\n",
+                      name, static_cast<unsigned int> (k));
+              return 1;
+            }
+        }
+      for (std::size_t k = sizeof (void*) + storage_queue_bytes;
+           k < sizeof (storage_queue_area); ++k)
+        {
+          if (storage_queue_area[k] != storage_fill)
+            {
+              printf ("%s - unaligned message queue used byte %u, after "
+                      "the storage\n",
+                      name, static_cast<unsigned int> (k));
+              return 1;
+            }
+        }
+
+      printf ("%s - message queue with unaligned storage ok\n", name);
+    }
+
+    // A message queue and a memory pool with the storage included in the
+    // object; the storage must have room for each message, or block,
+    // rounded up to a pointer.
+    {
+      message_queue_inclusive<storage_msg_t, storage_msgs> queue{ "mq-incl" };
+
+      for (std::size_t i = 0; i < storage_msgs; ++i)
+        {
+          storage_msg_t out;
+          for (std::size_t j = 0; j < storage_msg_size; ++j)
+            {
+              out.bytes[j] = storage_msg_byte (i, j, 0);
+            }
+          if (queue.try_send (&out) != result::ok)
+            {
+              printf ("%s - inclusive message queue try_send() %u failed\n",
+                      name, static_cast<unsigned int> (i));
+              return 1;
+            }
+        }
+
+      // Same priority, so the messages are received in the sent order.
+      for (std::size_t i = 0; i < storage_msgs; ++i)
+        {
+          storage_msg_t in{};
+          bool same = (queue.try_receive (&in) == result::ok);
+          for (std::size_t j = 0; j < storage_msg_size; ++j)
+            {
+              same = same && (in.bytes[j] == storage_msg_byte (i, j, 0));
+            }
+          if (!same)
+            {
+              printf ("%s - inclusive message queue try_receive() %u "
+                      "failed\n",
+                      name, static_cast<unsigned int> (i));
+              return 1;
+            }
+        }
+
+      printf ("%s - message queue with %u bytes messages ok\n", name,
+              static_cast<unsigned int> (storage_msg_size));
+    }
+
+    {
+      memory_pool_inclusive<storage_msg_t, storage_msgs> pool{ "mp-incl" };
+
+      std::array<storage_msg_t*, storage_msgs> blocks;
+      for (std::size_t i = 0; i < storage_msgs; ++i)
+        {
+          blocks[i] = pool.try_alloc ();
+          if (blocks[i] == nullptr
+              || (reinterpret_cast<std::uintptr_t> (blocks[i])
+                  % alignof (void*))
+                     != 0)
+            {
+              printf ("%s - inclusive memory pool try_alloc() %u failed\n",
+                      name, static_cast<unsigned int> (i));
+              return 1;
+            }
+        }
+      for (std::size_t i = 0; i < storage_msgs; ++i)
+        {
+          pool.free (blocks[i]);
+        }
+
+      printf ("%s - memory pool with %u bytes blocks ok\n", name,
+              static_cast<unsigned int> (storage_msg_size));
+    }
+
+    return 0;
+  }
 } // namespace
 
 // ----------------------------------------------------------------------------
@@ -1344,6 +1561,11 @@ test_unit_rtos (void)
         return 1;
       }
   }
+
+  if (test_storage_alignment (test_name) != 0)
+    {
+      return 1;
+    }
 
   // ==========================================================================
 

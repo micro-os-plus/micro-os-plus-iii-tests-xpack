@@ -601,8 +601,8 @@ test_c_api (void)
   }
 
   {
-    // Static pool.
-    static char pool[1000];
+    // Static pool, aligned to a pointer, as the blocks.
+    static void* pool[1000 / sizeof (void*)];
 
     os_mempool_attr_t ap2;
     os_mempool_attr_init (&ap2);
@@ -703,7 +703,8 @@ test_c_api (void)
   {
     // Static queue.
     // TODO: add macro to compute size.
-    static char queue[1000];
+    // Aligned to a pointer, as the messages.
+    static void* queue[1000 / sizeof (void*)];
 
     os_mqueue_attr_t aq2;
     os_mqueue_attr_init (&aq2);
