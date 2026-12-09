@@ -1,6 +1,6 @@
 ---
 name: github-commit
-description: 'Prepare and create a git commit in the µOS++ IIIe Tests repository (micro-os-plus/micro-os-plus-iii-tests), following the project''s commit message conventions, and add the closing comment to the GitHub issue it fixes. Use when the user asks to "commit", "make a commit", "commit the fix", or to write a commit message for the current changes.'
+description: 'Prepare and create a git commit in the µOS++ IIIe Tests repository (micro-os-plus/micro-os-plus-iii-tests-xpack), following the project''s commit message conventions, and add the closing comment to the GitHub issue it fixes. Use when the user asks to "commit", "make a commit", "commit the fix", or to write a commit message for the current changes.'
 argument-hint: 'Optional: the GitHub issue number (#N), and whether the commit completes the issue'
 ---
 
@@ -24,7 +24,8 @@ This skill is the reference for the commit messages and the issue
 updates; `.github/copilot-instructions.md` points to it, and requires
 the user approval of the file list and the message before each commit.
 
-Read `.github/skills/project-defaults.md`, `.github/skills/project.md` first, and `project.md` in this
+Read `.github/skills/project-defaults.md`, `.github/skills/project.md` first, 
+and `project.md` in this
 folder, if it exists; their rules extend these, and take precedence
 where they differ.
 
@@ -80,6 +81,7 @@ explicitly as GitHub issues (see "Naming GitHub Issues" in
    Do not amend, rebase, or skip the hooks (`--no-verify`) unless the
    user asks. If a hook fails, fix the cause and create the commit
    again. Do not push unless the user asks.
+
 8. **Report** the commit hash and subject, with
    `git log -1 --format='%h %s'`. Use the short hash printed by `%h`
    everywhere (its length is set by the repository).
@@ -95,9 +97,10 @@ Do not start the next fix while this one is uncommitted; commit first.
 
 ## Branches
 
-Work is committed on `xpack-development`. `xpack`
-receives merges at release time only; never commit directly to it. Do
-not commit to the other branches of the repository unless the user
+If there are development branches (like `xpack-development` or `development`)
+work is commited to them. Stable branches (like `xpack` or `master`)
+receive merges at release time only; never commit directly to them.
+Do not commit to the other branches of the repository unless the user
 says so.
 
 ## Message Format
@@ -243,7 +246,7 @@ after the commit is pushed (GitHub links a hash only then, and an amend
 or a rebase changes it):
 
 ```sh
-gh issue comment <N> --repo micro-os-plus/micro-os-plus-iii-tests \
+gh issue comment <N> --repo micro-os-plus/micro-os-plus-iii-tests-xpack \
   --body-file <scratchpad>/issue-comment.md
 ```
 

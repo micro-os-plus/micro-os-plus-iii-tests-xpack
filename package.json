@@ -14,11 +14,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/micro-os-plus/micro-os-plus-iii-tests.git"
+    "url": "git+https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack.git"
   },
-  "homepage": "https://github.com/micro-os-plus/micro-os-plus-iii-tests#readme",
+  "homepage": "https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack#readme",
   "bugs": {
-    "url": "https://github.com/micro-os-plus/micro-os-plus-iii-tests/issues"
+    "url": "https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack/issues"
   },
   "$dependenciesUrls": {
     "glob": "https://www.npmjs.com/package/glob",

@@ -1,5 +1,5 @@
-[![GitHub issues](https://img.shields.io/github/issues/micro-os-plus/micro-os-plus-iii-tests.svg)](https://github.com/micro-os-plus/micro-os-plus-iii-tests/issues/)
-[![GitHub pulls](https://img.shields.io/github/issues-pr/micro-os-plus/micro-os-plus-iii-tests.svg)](https://github.com/micro-os-plus/micro-os-plus-iii-tests/pulls)
+[![GitHub issues](https://img.shields.io/github/issues/micro-os-plus/micro-os-plus-iii-tests-xpack.svg)](https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack/issues/)
+[![GitHub pulls](https://img.shields.io/github/issues-pr/micro-os-plus/micro-os-plus-iii-tests-xpack.svg)](https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack/pulls)
 
 # Maintainer info
 
@@ -7,28 +7,28 @@
 
 The project is hosted on GitHub:
 
-- <https://github.com/micro-os-plus/micro-os-plus-iii-tests.git>
+- <https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack.git>
 
 To clone the stable branch (`xpack`), run the following commands in a
 terminal (on Windows use the _Git Bash_ console):
 
 ```sh
-rm -rf ~/Work/micro-os-plus/micro-os-plus-iii-tests.git && \
+rm -rf ~/Work/micro-os-plus/micro-os-plus-iii-tests-xpack.git && \
 mkdir -p ~/Work/xpack-3rd-party && \
 git clone \
-  https://github.com/micro-os-plus/micro-os-plus-iii-tests.git \
-  ~/Work/micro-os-plus/micro-os-plus-iii-tests.git
+  https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack.git \
+  ~/Work/micro-os-plus/micro-os-plus-iii-tests-xpack.git
 ```
 
 For development purposes, clone the `xpack-development` branch:
 
 ```sh
-rm -rf ~/Work/micro-os-plus/micro-os-plus-iii-tests.git && \
+rm -rf ~/Work/micro-os-plus/micro-os-plus-iii-tests-xpack.git && \
 mkdir -p ~/Work/xpack-3rd-party && \
 git clone \
   --branch xpack-development \
-  https://github.com/micro-os-plus/micro-os-plus-iii-tests.git \
-  ~/Work/micro-os-plus/micro-os-plus-iii-tests.git
+  https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack.git \
+  ~/Work/micro-os-plus/micro-os-plus-iii-tests-xpack.git
 ```
 
 ## Prerequisites
@@ -44,7 +44,7 @@ There are no fixed releases, the project aims to follow the upstream releases.
 
 ### Check Git
 
-In the `micro-os-plus/micro-os-plus-iii-tests` Git repo:
+In the `micro-os-plus/micro-os-plus-iii-tests-xpack` Git repo:
 
 - switch to the `xpack-development` branch
 - if needed, merge the `xpack` branch
@@ -55,15 +55,15 @@ No need to add a tag here, it'll be added when the release is created.
 
 Update the`package.json` file; add an extra field in the
 pre-release field, and initially also add `.pre`,
-for example `1.0.0-pre`.
+for example `1.0.3-pre`.
 
 ### Fix possible open issues
 
 Check GitHub issues and pull requests:
 
-- <https://github.com/micro-os-plus/micro-os-plus-iii-tests/issues/>
+- <https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack/issues/>
 
-and fix them; assign them to a milestone (like `1.0.0`).
+and fix them; assign them to a milestone (like `1.0.3`).
 
 ### Update the `README*.md`` files
 
@@ -77,8 +77,8 @@ related to the new version:
 
 - open the `CHANGELOG.md` file
 - check if all previous fixed issues are in
-- add a new entry like _\* v1.0.0_
-- commit with a message like _prepare v1.0.0_
+- add a new entry like _\* v1.0.3_
+- commit with a message like _prepare v1.0.3_
 
 ### Push changes
 
@@ -92,7 +92,7 @@ related to the new version:
   only `package.json`, `README.md`, `LICENSE`, `CHANGELOG.md`,
   the `doxygen-awesome-*.js` and `doxygen-custom/*` files;
   possibly adjust `.npmignore`
-- `npm version 1.0.0`
+- `npm version 1.0.3`
 - push the `xpack-development` branch to GitHub
 - the `postversion` npm script should also update tags via `git push origin --tags`
 

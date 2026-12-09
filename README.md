@@ -1,13 +1,13 @@
-[![GitHub package.json version](https://img.shields.io/github/package-json/v/micro-os-plus/micro-os-plus-iii-tests)](https://github.com/micro-os-plus/micro-os-plus-iii-tests/blob/xpack/package.json)
-[![GitHub tag (latest by date)](https://img.shields.io/github/v/tag/micro-os-plus/micro-os-plus-iii-tests)](https://github.com/micro-os-plus/micro-os-plus-iii-tests/tags/)
-[![license](https://img.shields.io/github/license/micro-os-plus/micro-os-plus-iii-tests)](https://github.com/micro-os-plus/micro-os-plus-iii-tests/blob/xpack/LICENSE)
+[![GitHub package.json version](https://img.shields.io/github/package-json/v/micro-os-plus/micro-os-plus-iii-tests-xpack)](https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack/blob/xpack/package.json)
+[![GitHub tag (latest by date)](https://img.shields.io/github/v/tag/micro-os-plus/micro-os-plus-iii-tests-xpack)](https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack/tags/)
+[![license](https://img.shields.io/github/license/micro-os-plus/micro-os-plus-iii-tests-xpack)](https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack/blob/xpack/LICENSE)
 
 # A source code library with the µOS++ IIIe tests (an xpm/npm package)
 
 This project provides the source code for testing the µOS++ IIIe projects.
 
 The open-source project is hosted on GitHub as
-[micro-os-plus/micro-os-plus-iii-tests](https://github.com/micro-os-plus/micro-os-plus-iii-tests).
+[micro-os-plus/micro-os-plus-iii-tests-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack).
 
 ## Maintainer info
 
@@ -60,7 +60,7 @@ This source code library can be installed as a sub-folder below `xpacks` with:
 cd my-project
 xpm init # Add a package.json if not already present
 
-xpm install github:micro-os-plus/micro-os-plus-iii-tests#v1.0.0 --save-dev --copy
+xpm install github:micro-os-plus/micro-os-plus-iii-tests-xpack#v1.0.3 --save-dev --copy
 
 ls -l xpacks/@micro-os-plus/micro-os-plus-iii-tests
 ```
@@ -90,7 +90,7 @@ cd my-project
 git init # Unless already a Git project
 mkdir -p xpacks
 
-git submodule add https://github.com/micro-os-plus/micro-os-plus-iii-tests.git \
+git submodule add https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack.git \
   xpacks/@micro-os-plus/micro-os-plus-iii-tests
 ```
 
